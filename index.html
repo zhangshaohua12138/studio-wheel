@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="幸运大转盘">
 <link rel="apple-touch-icon" href="assets/app-icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23CC785C'/%3E%3Crect x='8' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='8' y='18' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='18' width='6' height='6' fill='none' stroke='%23FAF9F5' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=20261214a">
-<link rel="stylesheet" href="assets/tool.css?v=20261214a">
+<link rel="stylesheet" href="assets/style.css?v=20261214l">
+<link rel="stylesheet" href="assets/tool.css?v=20261214l">
 <style>
 .app-intro{padding:clamp(20px,3vw,34px) 0 0; max-width:860px}
 .app-intro h1{font-family:var(--serif); font-size:clamp(24px,3.4vw,38px); font-weight:400; letter-spacing:-.02em; line-height:1.2}
@@ -164,7 +164,7 @@
         <div class="tl-bar">
           <span class="tl-hint" id="whState">准备就绪</span>
           <div class="bar-right">
-            <span class="store-flag" id="storeStatus">本地模式</span>
+            <span class="store-flag" id="storeStatus">检查中</span>
             <span class="tl-hint" id="whCount">6 个奖项</span>
           </div>
         </div>
@@ -246,12 +246,12 @@
 
 <script>
 /* 数据层：默认本地（前缀 studio-wheel-）；现场多设备共用改成 'remote'（见 README）。 */
-window.STUDIO_STORE_MODE = 'local';
 window.STUDIO_API = '/api';
 </script>
-<script src="assets/main.js?v=20261214a"></script>
-<script src="assets/store-wheel.js?v=20261214a"></script>
-<script src="assets/tool-wheel.js?v=20261214a"></script>
+<script src="assets/main.js?v=20261214l"></script>
+<script src="assets/studio-store.js?v=20261214l"></script>
+<script src="assets/store-wheel.js?v=20261214l"></script>
+<script src="assets/tool-wheel.js?v=20261214l"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () {
