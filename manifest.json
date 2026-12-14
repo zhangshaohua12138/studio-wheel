@@ -1,14 +1,15 @@
 {
   "name": "幸运大转盘 · 工作室",
   "short_name": "幸运大转盘",
-  "description": "现场活动大转盘：自定义奖项，转盘均分，加密随机决定结果，抽中可移除，中奖记录可导出 CSV。纯前端，适合年会、游园会、门店活动。",
+  "description": "现场活动大转盘：奖项可加权，扇区按均分或权重绘制，缓动停靠，抽中可移除，中奖记录多设备共享并可导出 CSV、可打印。纯前端，适合年会、游园会、门店活动。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#05070A",
-  "theme_color": "#05070A",
+  "background_color": "#FAF9F5",
+  "theme_color": "#FAF9F5",
+  "categories": ["productivity", "utilities"],
   "icons": [
     {
       "src": "assets/app-icon-192.png",

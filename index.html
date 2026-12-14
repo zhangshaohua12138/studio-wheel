@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#FAF9F5">
 <title>幸运大转盘 · 工作室</title>
-<meta name="description" content="现场活动大转盘：自定义奖项，转盘均分，加密随机决定结果，抽中可移除，中奖记录可导出 CSV。纯前端，适合年会、游园会、门店活动。">
+<meta name="description" content="现场活动大转盘：奖项可加权，扇区按权重或均分，缓动停靠，抽中可移除，中奖记录多设备共享并可导出 CSV。纯前端，适合年会、游园会、门店活动。">
 <meta name="application-name" content="幸运大转盘">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,17 +14,85 @@
 <meta name="apple-mobile-web-app-title" content="幸运大转盘">
 <link rel="apple-touch-icon" href="assets/app-icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23CC785C'/%3E%3Crect x='8' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='8' y='18' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='18' width='6' height='6' fill='none' stroke='%23FAF9F5' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=20261209c">
-<link rel="stylesheet" href="assets/tool.css?v=20261209c">
+<link rel="stylesheet" href="assets/style.css?v=20261214a">
+<link rel="stylesheet" href="assets/tool.css?v=20261214a">
 <style>
-.wheel-wrap{position:relative; display:flex; flex-direction:column; align-items:center; gap:16px; padding:8px 0 2px}
-#whCanvas{width:100%; max-width:520px; aspect-ratio:1; display:block}
-.wheel-pointer{position:absolute; top:0; left:50%; transform:translateX(-50%); width:0; height:0;
-  border-left:12px solid transparent; border-right:12px solid transparent; border-top:24px solid var(--accent);
-  filter:drop-shadow(0 3px 6px rgba(0,0,0,.5)); z-index:2}
-.wheel-go{min-width:150px; justify-content:center}
-.wheel-result{margin-top:6px; text-align:center; font-size:clamp(18px,2.4vw,26px); font-weight:700; color:var(--ink); min-height:1.5em}
-.wheel-result.hit{color:var(--accent); text-shadow:0 0 30px rgba(72,199,255,.25)}
+.app-intro{padding:clamp(20px,3vw,34px) 0 0; max-width:860px}
+.app-intro h1{font-family:var(--serif); font-size:clamp(24px,3.4vw,38px); font-weight:400; letter-spacing:-.02em; line-height:1.2}
+.app-intro p{margin-top:10px; font-size:14px; line-height:1.9; color:var(--ink-soft); max-width:42em}
+
+.bar-right{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.store-flag{font-family:var(--mono); font-size:11px; letter-spacing:.08em; color:var(--muted);
+  border:1px solid var(--line); background:var(--bg-2); padding:3px 8px; text-transform:uppercase}
+.store-flag[data-mode="remote"]{color:var(--accent); border-color:var(--accent); background:var(--accent-soft)}
+.seg{display:flex; flex-wrap:wrap; gap:6px}
+.seg button{flex:1 1 auto; min-width:104px; padding:8px 10px; border:1px solid var(--line); background:var(--bg-2);
+  color:var(--muted); font-family:var(--sans); font-size:13px; cursor:pointer; transition:.2s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{border-color:var(--accent); color:var(--accent); background:var(--accent-soft)}
+
+.wheel-wrap{position:relative; display:flex; flex-direction:column; align-items:center; gap:18px; padding:4px 0 2px}
+.wheel-canvas-box{position:relative; width:100%; max-width:560px}
+.wheel-pointer{position:absolute; top:-2px; left:50%; transform:translateX(-50%); width:0; height:0;
+  border-left:13px solid transparent; border-right:13px solid transparent; border-top:26px solid var(--accent);
+  filter:drop-shadow(0 2px 5px rgba(20,20,19,.28)); z-index:3}
+#whCanvas{width:100%; aspect-ratio:1; display:block; touch-action:manipulation}
+.wheel-hub{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:23%; aspect-ratio:1;
+  border-radius:50%; border:1px solid var(--line); background:var(--bg); color:var(--ink);
+  font-family:var(--serif); font-size:clamp(14px,2.2vw,22px); letter-spacing:.08em;
+  cursor:pointer; box-shadow:0 8px 24px -14px rgba(20,20,19,.65); transition:color .2s, border-color .2s, transform .2s;
+  display:grid; place-items:center; z-index:2}
+.wheel-hub:hover{color:var(--accent); border-color:var(--accent); transform:translate(-50%,-50%) scale(1.03)}
+.wheel-hub:disabled{cursor:default; opacity:.65; transform:translate(-50%,-50%)}
+.wheel-go{min-width:168px; justify-content:center}
+.wheel-result{margin-top:2px; text-align:center; font-size:clamp(18px,2.4vw,26px); font-weight:600;
+  color:var(--ink); min-height:1.5em; letter-spacing:.02em}
+.wheel-result.hit{color:var(--accent)}
+
+.wh-log{margin-top:16px; border:1px solid var(--line); background:var(--surface); overflow-x:auto}
+.wh-log table{width:100%; border-collapse:collapse; font-size:12.5px}
+.wh-log th,.wh-log td{padding:7px 10px; border-bottom:1px solid var(--line-soft); text-align:left; color:var(--ink-soft); white-space:nowrap}
+.wh-log th{font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; color:var(--muted); font-weight:400; text-transform:uppercase}
+.wh-log td.n{font-family:var(--mono); color:var(--muted); width:44px}
+.wh-log td.tm{font-family:var(--mono); color:var(--muted); font-size:11.5px}
+.wh-log td.sd{font-family:var(--mono); color:var(--muted); font-size:11.5px}
+.wh-log .empty{padding:14px; color:var(--muted); font-size:12.5px; text-align:center}
+.wh-sum{margin-top:10px; display:flex; flex-wrap:wrap; gap:6px}
+.wh-sum span{font-family:var(--mono); font-size:11.5px; color:var(--ink-soft); border:1px solid var(--line);
+  background:var(--bg-2); padding:3px 8px}
+
+/* 全屏现场模式 */
+.wheel-wrap:fullscreen{background:var(--bg); padding:24px; justify-content:center; gap:22px}
+.wheel-wrap:fullscreen .wheel-canvas-box{max-width:min(80vh,86vw)}
+.wheel-wrap:fullscreen .wheel-result{font-size:clamp(24px,3vw,40px)}
+.wheel-wrap:fullscreen .wheel-hub{font-size:clamp(18px,1.6vw,26px)}
+
+/* 使用说明 */
+.man{margin:4px 0 44px; border:1px solid var(--line); background:var(--surface)}
+.man summary{cursor:pointer; list-style:none; padding:14px 16px; display:flex; align-items:center; gap:10px;
+  font-size:14px; font-weight:600; letter-spacing:.02em}
+.man summary::-webkit-details-marker{display:none}
+.man summary::after{content:"展开"; margin-left:auto; font-family:var(--mono); font-size:11px; font-weight:400;
+  letter-spacing:.1em; color:var(--muted); text-transform:uppercase}
+.man[open] summary::after{content:"收起"}
+.man summary .ix{font-family:var(--mono); font-size:11.5px; color:var(--accent); letter-spacing:.1em}
+.man .body{padding:2px 16px 16px; border-top:1px solid var(--line-soft)}
+.man ol{margin:12px 0 0; padding-left:20px; display:grid; gap:8px}
+.man li{font-size:13.5px; line-height:1.85; color:var(--ink-soft)}
+.man li b{color:var(--ink); font-weight:600}
+
+.print-only{display:none}
+@media print{
+  .app-intro,.tl-stage,.btn-row,.wh-log,.wh-sum,.man,.app-top,.app-foot,.progress,.skip{display:none !important}
+  .print-only{display:block !important}
+  .wrap{padding:0 !important; max-width:none !important}
+  body{background:#fff !important}
+  .sheet{border:0 !important; box-shadow:none !important; padding:0 !important}
+}
+@media (max-width:720px){
+  .wheel-hub{width:26%}
+  .wheel-wrap{gap:14px}
+}
 </style>
 </head>
 <body>
@@ -58,46 +126,107 @@
 
 <main id="main" class="app-main">
   <div class="wrap">
-    
+    <div class="app-intro">
+      <h1>转到哪个，现场说了算</h1>
+      <p>奖项按权重占扇区（也可以均分），一次转动带缓动停靠，指针指哪儿就是哪儿。抽中的奖项可以退出盘面，记录自动留档、可导出。</p>
+    </div>
 
     <div class="tl-stage">
       <aside class="tl-panel" aria-label="转盘设置">
         <div class="tl-panel-h"><b>奖项与规则</b><span>Step 01</span></div>
         <div class="field">
-          <label for="whItems">奖项（一行一个）</label>
-          <textarea id="whItems" name="items" spellcheck="false">一等奖
-二等奖
-三等奖
-幸运奖
-再来一次
-谢谢参与</textarea>
-          <span class="hint">2–12 个，转盘按数量均分。</span>
+          <label for="whItems">奖项（奖项,权重）</label>
+          <textarea id="whItems" name="items" spellcheck="false">一等奖,1
+二等奖,3
+三等奖,6
+幸运奖,10
+再来一次,10
+谢谢参与,20</textarea>
+          <span class="hint">一行一个，2–12 个；「奖项,权重」或只写奖项（默认权重 1）。</span>
         </div>
-        <label class="check"><input type="checkbox" id="whRemove" name="remove" checked>抽中后从转盘移除</label>
+        <div class="field">
+          <label>扇区分配</label>
+          <div class="seg" id="whMode" role="group" aria-label="扇区分配方式">
+            <button type="button" data-mode="equal" aria-pressed="true">均分</button>
+            <button type="button" data-mode="weight" aria-pressed="false">按权重</button>
+          </div>
+          <span class="hint">均分：扇区一样大、概率相同（忽略权重）；按权重：扇区角度就是中奖概率。</span>
+        </div>
+        <label class="check"><input type="checkbox" id="whRemove" checked>抽中后从盘面移除</label>
+        <label class="check"><input type="checkbox" id="whMute">静音（关闭咔哒与中奖音）</label>
         <div class="btn-row col">
+          <button class="btn ghost sm" type="button" id="whUndo">撤销上次移除</button>
           <button class="btn ghost sm" type="button" id="whReset">恢复示例奖项</button>
-          <button class="btn ghost sm" type="button" id="whCsv">导出中奖记录 CSV</button>
         </div>
       </aside>
 
       <section class="tl-output" aria-live="polite">
         <div class="tl-bar">
-          <span class="tl-hint">转盘预览</span>
-          <span class="tl-hint" id="whCount">6 个奖项</span>
+          <span class="tl-hint" id="whState">准备就绪</span>
+          <div class="bar-right">
+            <span class="store-flag" id="storeStatus">本地模式</span>
+            <span class="tl-hint" id="whCount">6 个奖项</span>
+          </div>
         </div>
-        <div class="wheel-wrap">
-          <div class="wheel-pointer" aria-hidden="true"></div>
-          <canvas id="whCanvas" role="img" aria-label="抽奖转盘"></canvas>
+
+        <div class="wheel-wrap" id="whStage">
+          <div class="wheel-canvas-box">
+            <div class="wheel-pointer" aria-hidden="true"></div>
+            <canvas id="whCanvas" role="img" aria-label="抽奖转盘"></canvas>
+            <button class="wheel-hub" type="button" id="whHub" aria-label="转动转盘">转</button>
+          </div>
           <button class="btn wheel-go" type="button" id="whSpin">开始转动</button>
         </div>
-        <p class="wheel-result" id="whResult" aria-live="polite">转到哪个，现场说了算。</p>
-        <div class="lot-results" id="whHistory"></div>
+        <p class="wheel-result" id="whResult" aria-live="polite">设好奖项，按「开始转动」。</p>
+
+        <div class="btn-row">
+          <button class="btn ghost sm" type="button" id="whFull">全屏投屏</button>
+          <button class="btn ghost sm" type="button" id="whCsv">导出记录 CSV</button>
+          <button class="btn ghost sm" type="button" id="whPrint" data-print>打印记录</button>
+          <button class="btn ghost sm" type="button" id="whClear">清空记录</button>
+        </div>
+
+        <div class="wh-sum" id="whSum"></div>
+        <div class="wh-log" id="whLog"></div>
       </section>
     </div>
 
+    <details class="man">
+      <summary><span class="ix">使用说明</span>现场怎么转、怎么留档</summary>
+      <div class="body">
+        <ol>
+          <li><b>适用场景：</b>年会、游园会、门店活动、直播抽奖。奖项少、要「看得见转动过程」的场合用转盘比摇号更热闹。</li>
+          <li><b>写奖项：</b>每行一个，写成「一等奖,1」这样带权重；权重越大扇区越宽、中奖概率越高。只写奖项名，权重按 1 算。</li>
+          <li><b>两种分配：</b>「均分」让扇区一样大但概率仍按权重（适合不想让人一眼看出概率）；「按权重」扇区角度就是真实概率（适合公示规则）。</li>
+          <li><b>现场操作：</b>按「开始转动」或直接点盘心的「转」；转动中有咔哒声，停下时会响一声中奖音。勾了「抽中后移除」，中奖项会退出盘面，下一轮不再出现。</li>
+          <li><b>投屏：</b>点「全屏投屏」，转盘占满整屏，Esc 退出。手机上横屏也能用。</li>
+          <li><b>留档：</b>每条记录带时间与随机种子，「导出记录 CSV」或「打印记录」可直接交付；连远端数据层时多台设备共用同一份记录。</li>
+          <li><b>注意：</b>清空记录不可撤销；删奖项不会删历史记录，历史仍会出现在记录表与导出里。</li>
+        </ol>
+      </div>
+    </details>
+
+    <section class="sheet print-only" id="printSheet">
+      <div class="sheet-head">
+        <div>
+          <h4>转盘中奖记录</h4>
+          <div class="sub" id="printMeta"></div>
+        </div>
+        <div class="seal">WHEEL RESULT</div>
+      </div>
+      <table>
+        <thead><tr><th class="num">序号</th><th>奖项</th><th>转动时间</th><th>随机种子</th></tr></thead>
+        <tbody id="printBody"></tbody>
+      </table>
+      <div class="sheet-foot">
+        <span>结果由浏览器加密随机（crypto.getRandomValues）按权重决定</span>
+        <span>经办人签字：________________</span>
+      </div>
+    </section>
+
     <div class="app-foot">
-<nav class="tool-switch" aria-label="小工具切换">
-      <span class="lb">更多小工具</span>
+      <nav class="tool-switch" aria-label="小工具切换">
+        <span class="lb">更多小工具</span>
         <a href="https://zhangshaohua12138.github.io/studio-material/">会议物料</a>
         <a href="https://zhangshaohua12138.github.io/studio-checkin/">扫码签到</a>
         <a href="https://zhangshaohua12138.github.io/studio-roster/">值班排班</a>
@@ -109,13 +238,26 @@
         <a href="https://zhangshaohua12138.github.io/studio-merge/">名单合并</a>
         <a href="./" aria-current="page">幸运大转盘</a>
         <a href="https://zhangshaohua12138.github.io/studio-scratch/">刮刮卡</a>
-      <button class="btn ghost sm tool-print" type="button" data-print>打印当前结果</button>
-    </nav>
+        <button class="btn ghost sm tool-print" type="button" data-print>打印当前结果</button>
+      </nav>
     </div>
   </div>
 </main>
 
-<script src="assets/main.js?v=20261209d"></script>
-<script src="assets/tool-wheel.js?v=20261209a"></script>
+<script>
+/* 数据层：默认本地（前缀 studio-wheel-）；现场多设备共用改成 'remote'（见 README）。 */
+window.STUDIO_STORE_MODE = 'local';
+window.STUDIO_API = '/api';
+</script>
+<script src="assets/main.js?v=20261214a"></script>
+<script src="assets/store-wheel.js?v=20261214a"></script>
+<script src="assets/tool-wheel.js?v=20261214a"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>
