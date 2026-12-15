@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="幸运大转盘">
 <link rel="apple-touch-icon" href="assets/app-icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23CC785C'/%3E%3Crect x='8' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='8' y='18' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='18' width='6' height='6' fill='none' stroke='%23FAF9F5' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=20261214l">
-<link rel="stylesheet" href="assets/tool.css?v=20261214l">
+<link rel="stylesheet" href="assets/style.css?v=20261214m">
+<link rel="stylesheet" href="assets/tool.css?v=20261214m">
 <style>
 .app-intro{padding:clamp(20px,3vw,34px) 0 0; max-width:860px}
 .app-intro h1{font-family:var(--serif); font-size:clamp(24px,3.4vw,38px); font-weight:400; letter-spacing:-.02em; line-height:1.2}
@@ -24,12 +24,12 @@
 .bar-right{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
 .store-flag{font-family:var(--mono); font-size:11px; letter-spacing:.08em; color:var(--muted);
   border:1px solid var(--line); background:var(--bg-2); padding:3px 8px; text-transform:uppercase}
-.store-flag[data-mode="remote"]{color:var(--accent); border-color:var(--accent); background:var(--accent-soft)}
+.store-flag[data-mode="remote"]{color:var(--accent-text); border-color:var(--accent); background:var(--accent-soft)}
 .seg{display:flex; flex-wrap:wrap; gap:6px}
 .seg button{flex:1 1 auto; min-width:104px; padding:8px 10px; border:1px solid var(--line); background:var(--bg-2);
   color:var(--muted); font-family:var(--sans); font-size:13px; cursor:pointer; transition:.2s}
 .seg button:hover{color:var(--ink)}
-.seg button[aria-pressed="true"]{border-color:var(--accent); color:var(--accent); background:var(--accent-soft)}
+.seg button[aria-pressed="true"]{border-color:var(--accent); color:var(--accent-text); background:var(--accent-soft)}
 
 .wheel-wrap{position:relative; display:flex; flex-direction:column; align-items:center; gap:18px; padding:4px 0 2px}
 .wheel-canvas-box{position:relative; width:100%; max-width:560px}
@@ -42,12 +42,12 @@
   font-family:var(--serif); font-size:clamp(14px,2.2vw,22px); letter-spacing:.08em;
   cursor:pointer; box-shadow:0 8px 24px -14px rgba(20,20,19,.65); transition:color .2s, border-color .2s, transform .2s;
   display:grid; place-items:center; z-index:2}
-.wheel-hub:hover{color:var(--accent); border-color:var(--accent); transform:translate(-50%,-50%) scale(1.03)}
+.wheel-hub:hover{color:var(--accent-hover-text); border-color:var(--accent); transform:translate(-50%,-50%) scale(1.03)}
 .wheel-hub:disabled{cursor:default; opacity:.65; transform:translate(-50%,-50%)}
 .wheel-go{min-width:168px; justify-content:center}
 .wheel-result{margin-top:2px; text-align:center; font-size:clamp(18px,2.4vw,26px); font-weight:600;
   color:var(--ink); min-height:1.5em; letter-spacing:.02em}
-.wheel-result.hit{color:var(--accent)}
+.wheel-result.hit{color:var(--accent-text)}
 
 .wh-log{margin-top:16px; border:1px solid var(--line); background:var(--surface); overflow-x:auto}
 .wh-log table{width:100%; border-collapse:collapse; font-size:12.5px}
@@ -75,7 +75,7 @@
 .man summary::after{content:"展开"; margin-left:auto; font-family:var(--mono); font-size:11px; font-weight:400;
   letter-spacing:.1em; color:var(--muted); text-transform:uppercase}
 .man[open] summary::after{content:"收起"}
-.man summary .ix{font-family:var(--mono); font-size:11.5px; color:var(--accent); letter-spacing:.1em}
+.man summary .ix{font-family:var(--mono); font-size:11.5px; color:var(--accent-text); letter-spacing:.1em}
 .man .body{padding:2px 16px 16px; border-top:1px solid var(--line-soft)}
 .man ol{margin:12px 0 0; padding-left:20px; display:grid; gap:8px}
 .man li{font-size:13.5px; line-height:1.85; color:var(--ink-soft)}
@@ -248,10 +248,10 @@
 /* 数据层：默认本地（前缀 studio-wheel-）；现场多设备共用改成 'remote'（见 README）。 */
 window.STUDIO_API = '/api';
 </script>
-<script src="assets/main.js?v=20261214l"></script>
-<script src="assets/studio-store.js?v=20261214l"></script>
-<script src="assets/store-wheel.js?v=20261214l"></script>
-<script src="assets/tool-wheel.js?v=20261214l"></script>
+<script src="assets/main.js?v=20261214m"></script>
+<script src="assets/studio-store.js?v=20261214m"></script>
+<script src="assets/store-wheel.js?v=20261214m"></script>
+<script src="assets/tool-wheel.js?v=20261214m"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () {
